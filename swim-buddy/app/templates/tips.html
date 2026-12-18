@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Tips") }} · {{ app_name }}{% endblock %}
+{% block content %}
+<h1>{{ _("Swimming tips") }}</h1>
+{% if level %}<p class="muted">{{ _("Picked for level %(n)s (%(label)s).", n=level, label=_(levels[level])) }}</p>{% endif %}
+{% for t in tips %}
+  <div class="card"><h3>{{ t.title }}</h3><p>{{ t.body }}</p></div>
+{% else %}
+  <p class="muted">{{ _("No tips yet.") }}</p>
+{% endfor %}
+<p class="muted">{{ _("Tips are friendly advice, not coaching. For health questions, see a doctor.") }}</p>
+{% endblock %}

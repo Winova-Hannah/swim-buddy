@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Challenge") }} · {{ app_name }}{% endblock %}
+{% block content %}
+<h1>{{ ch.name }}</h1>
+<p class="muted">{{ ch.starts_on.strftime('%d %b') }} – {{ ch.ends_on.strftime('%d %b %Y') }}</p>
+
+{% if not entry %}
+  <div class="card">
+    <h3>{{ _("Pick your goal") }}</h3>
+    <form method="post" class="row">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="join">
+      <select name="goal">{% for n, label in goals.items() %}<option value="{{ n }}">{{ _(label) }}</option>{% endfor %}</select>
+      <button class="btn small">{{ _("Join") }}</button>
+    </form>
+  </div>
+{% else %}
+  <div class="card">
+    <p class="big">{{ done }} / {{ entry.goal_swims }} {{ _("swims") }}</p>
+    <div class="bar"><span style="width: {{ [100, (done * 100 // entry.goal_swims)]|min }}%"></span></div>
+    {% if done >= entry.goal_swims %}<p class="ok-text">{{ _("Goal reached! Every extra swim still counts for your country.") }}</p>{% endif %}
+  </div>
+{% endif %}
+
+<div class="card">
+  <h3>{{ _("Log a swim") }}</h3>
+  <form method="post" class="row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="log">
+    <label>{{ _("Date") }}<input type="date" name="swam_on" value="{{ today }}" max="{{ today }}"></label>
+    <label>{{ _("Metres (optional)") }}<input type="number" name="distance_m" min="1" max="50000"></label>
+    <label>{{ _("Minutes (optional)") }}<input type="number" name="minutes" min="1" max="1440"></label>
+    <button class="btn small">{{ _("Log it") }}</button>
+  </form>
+  {% if recent %}
+    <ul class="muted">{% for s in recent %}<li>{{ s.swam_on.strftime('%d %b') }}{% if s.distance_m %} · {{ s.distance_m }} m{% endif %}{% if s.minutes %} · {{ s.minutes }} min{% endif %}</li>{% endfor %}</ul>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3>{{ _("Countries leaderboard") }}</h3>
+  {% if board %}
+    <table>
+      <tr><th>#</th><th>{{ _("Country") }}</th><th>{{ _("Swims") }}</th><th>{{ _("Swimmers") }}</th></tr>
+      {% for country, swims, people in board %}<tr><td>{{ loop.index }}</td><td>{{ country_name(country) }}</td><td>{{ swims }}</td><td>{{ people }}</td></tr>{% endfor %}
+    </table>
+  {% else %}<p class="muted">{{ _("No swims logged yet this month. Be the first!") }}</p>{% endif %}
+</div>
+{% endblock %}

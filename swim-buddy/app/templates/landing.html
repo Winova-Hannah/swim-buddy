@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>{{ _("Swimming is better with a buddy.") }}</h1>
+  <p class="lead">{{ _("Find swimmers in your city, join a monthly challenge with swimmers around the world, and pick up simple tips that make every lap easier.") }}</p>
+  <a class="btn" href="{{ url_for('auth.register') }}">{{ _("Find my swim buddy") }}</a>
+  <p class="muted">{{ _("%(m)s swimmers from %(c)s countries so far.", m=member_count, c=country_count) }}</p>
+</section>
+
+<section class="grid3">
+  <div class="card"><h3>{{ _("Local buddies") }}</h3><p>{{ _("Matched by city, level and the times you're free.") }}</p></div>
+  <div class="card"><h3>{{ _("Global challenge") }}</h3><p>{{ _("Swim 4, 8 or 12 times this month and help your country climb the leaderboard.") }}</p></div>
+  <div class="card"><h3>{{ _("Travel buddies") }}</h3><p>{{ _("Visiting another city? See who swims there.") }}</p></div>
+</section>
+{% endblock %}

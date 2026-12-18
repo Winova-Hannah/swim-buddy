@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ _("Hi %(name)s", name=current_user.name) }}</h1>
+
+{% if not current_user.profile_complete %}
+  <div class="card highlight">
+    <p>{{ _("Add your city, level and swim times so we can match you.") }}</p>
+    <a class="btn" href="{{ url_for('main.profile') }}">{{ _("Finish my profile") }}</a>
+  </div>
+{% endif %}
+
+{% if incoming %}
+  <div class="card highlight">
+    <p>{{ ngettext("%(num)d person wants to be your swim buddy.", "%(num)d people want to be your swim buddy.", incoming|length) }}</p>
+    <a class="btn" href="{{ url_for('main.my_buddies') }}">{{ _("See requests") }}</a>
+  </div>
+{% endif %}
+
+<div class="grid2">
+  <div class="card">
+    <h3>{{ ch.name }}</h3>
+    {% if entry %}
+      <p class="big">{{ done }} / {{ entry.goal_swims }}</p>
+      <div class="bar"><span style="width: {{ [100, (done * 100 // entry.goal_swims)]|min }}%"></span></div>
+      <a href="{{ url_for('main.challenge') }}">{{ _("Log a swim") }}</a>
+    {% else %}
+      <p>{{ _("Swimmers around the world are taking part this month.") }}</p>
+      <a class="btn small" href="{{ url_for('main.challenge') }}">{{ _("Join the challenge") }}</a>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h3>{{ _("Tip for you") }}</h3>
+    {% if tip %}<p><strong>{{ tip.title }}</strong></p><p>{{ tip.body }}</p>{% else %}<p class="muted">{{ _("No tips yet.") }}</p>{% endif %}
+    <a href="{{ url_for('main.tips') }}">{{ _("More tips") }}</a>
+  </div>
+</div>
+
+<p class="muted">{{ _("%(m)s swimmers from %(c)s countries.", m=member_count, c=country_count) }}</p>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Log in") }} · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>{{ _("Log in") }}</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>{{ _("Email") }}<input type="email" name="email" value="{{ email or '' }}" required></label>
+    <label>{{ _("Password") }}<input type="password" name="password" required></label>
+    <button class="btn">{{ _("Log in") }}</button>
+  </form>
+  <p class="muted">{{ _("New here?") }} <a href="{{ url_for('auth.register') }}">{{ _("Join") }}</a></p>
+</div>
+{% endblock %}

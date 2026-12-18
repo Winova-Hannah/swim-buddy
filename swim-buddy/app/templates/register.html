@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Join") }} · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>{{ _("Join") }} {{ app_name }}</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>{{ _("First name") }}<input name="name" value="{{ name or '' }}" maxlength="80" required></label>
+    <label>{{ _("Email") }}<input type="email" name="email" value="{{ email or '' }}" required></label>
+    <label>{{ _("Password (8+ characters)") }}<input type="password" name="password" minlength="8" required></label>
+    <label class="check"><input type="checkbox" name="adult" value="yes" required> {{ _("I'm 18 or older, and I'll meet buddies only at public pools with a lifeguard.") }}</label>
+    <button class="btn">{{ _("Create account") }}</button>
+  </form>
+  <p class="muted">{{ _("Already a member?") }} <a href="{{ url_for('auth.login') }}">{{ _("Log in") }}</a></p>
+</div>
+{% endblock %}

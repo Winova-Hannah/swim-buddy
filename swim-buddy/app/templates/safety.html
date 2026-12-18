@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Safety rules") }} · {{ app_name }}{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>{{ _("Safety rules") }}</h1>
+  <ol>
+    <li>{{ _("Adults only (18+).") }}</li>
+    <li>{{ _("Swim only where a trained lifeguard is on duty.") }}</li>
+    <li>{{ _("Meet new buddies at public pools, never at private homes.") }}</li>
+    <li>{{ _("Tell your buddy your real level. Beginners stay in the shallow end.") }}</li>
+    <li>{{ _("No sea, lake or river swims through this app.") }}</li>
+    <li>{{ _("Your contact details are shown only after you both say yes.") }}</li>
+    <li>{{ _("If someone makes you uncomfortable, stop contact and report them to us.") }}</li>
+  </ol>
+</div>
+{% endblock %}

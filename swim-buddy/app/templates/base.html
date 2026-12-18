@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="{{ get_locale() }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="{{ url_for('main.home') }}">{{ app_name }}</a>
+    <nav>
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('main.buddies') }}">{{ _('Find buddies') }}</a>
+        <a href="{{ url_for('main.my_buddies') }}">{{ _('My buddies') }}</a>
+        <a href="{{ url_for('main.challenge') }}">{{ _('Challenge') }}</a>
+        <a href="{{ url_for('main.tips') }}">{{ _('Tips') }}</a>
+        <a href="{{ url_for('main.profile') }}">{{ _('Profile') }}</a>
+      {% else %}
+        <a href="{{ url_for('main.tips') }}">{{ _('Tips') }}</a>
+        <a href="{{ url_for('auth.login') }}">{{ _('Log in') }}</a>
+        <a class="btn small" href="{{ url_for('auth.register') }}">{{ _('Join') }}</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <a href="{{ url_for('main.safety') }}">{{ _('Safety rules') }}</a>
+    {% if current_user.is_authenticated %}
+      <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="link">{{ _('Log out') }}</button>
+      </form>
+    {% endif %}
+  </footer>
+</body>
+</html>

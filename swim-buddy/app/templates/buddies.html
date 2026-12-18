@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Find buddies") }} · {{ app_name }}{% endblock %}
+{% block content %}
+<h1>{{ _("Find swim buddies") }}</h1>
+<div class="tabs">
+  <a href="{{ url_for('main.buddies', mode='local') }}" class="{{ 'on' if mode == 'local' }}">{{ _("Near me") }}</a>
+  <a href="{{ url_for('main.buddies', mode='global') }}" class="{{ 'on' if mode == 'global' }}">{{ _("Around the world") }}</a>
+  <a href="{{ url_for('main.buddies', mode='travel') }}" class="{{ 'on' if mode == 'travel' }}">{{ _("I'm travelling") }}</a>
+</div>
+
+{% if mode == 'local' %}
+  <p class="muted">{{ _("Swimmers in %(city)s at a similar level who are free when you are.", city=current_user.city) }}</p>
+{% elif mode == 'global' %}
+  <p class="muted">{{ _("Swimmers anywhere with the same goal. Cheer each other on through the monthly challenge.") }}</p>
+{% else %}
+  <form class="row card" method="get">
+    <input type="hidden" name="mode" value="travel">
+    <label>{{ _("City") }}<input name="city" value="{{ travel_city }}" required></label>
+    <label>{{ _("Country") }}
+      <select name="country" required><option value="">{{ _("Choose") }}</option>
+        {% for code, name in countries %}<option value="{{ code }}" {% if travel_country == code %}selected{% endif %}>{{ name }}</option>{% endfor %}
+      </select>
+    </label>
+    <button class="btn small">{{ _("Search") }}</button>
+  </form>
+{% endif %}
+
+{% for s in results %}
+  {% set st = statuses[s.id] %}
+  <div class="card person">
+    <div>
+      <h3>{{ s.name }}</h3>
+      <p class="muted">{{ s.city }}, {{ country_name(s.country) }} · {{ _("Level") }} {{ s.level }} ({{ _(levels[s.level]) }}) · {{ _(goals.get(s.goal, '')) }}</p>
+      {% if mode == 'local' %}<p class="muted">{{ _("Free:") }} {% for t in s.free_times if t in current_user.free_times %}{{ _(slots[t]) }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+      {% if s.bio %}<p>{{ s.bio }}</p>{% endif %}
+    </div>
+    <div>
+      {% if st is none %}
+        <form method="post" action="{{ url_for('main.request_buddy', user_id=s.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="mode" value="{{ mode }}">
+          <button class="btn small">{{ _("Say hi") }}</button>
+        </form>
+      {% elif st.status == 'accepted' %}<span class="pill ok">{{ _("Buddies") }}</span>
+      {% elif st.status == 'pending' %}<span class="pill">{{ _("Pending") }}</span>
+      {% else %}<span class="pill">{{ _("Not now") }}</span>{% endif %}
+    </div>
+  </div>
+{% else %}
+  {% if mode != 'travel' or travel_city %}
+  <div class="card"><p>{{ _("No matches yet. As more swimmers join, they'll appear here. Invite a friend who swims!") }}</p></div>
+  {% endif %}
+{% endfor %}
+{% endblock %}

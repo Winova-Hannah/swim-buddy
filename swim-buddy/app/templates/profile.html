@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ _("Profile") }} · {{ app_name }}{% endblock %}
+{% block content %}
+{% set u = current_user %}
+<div class="card narrow">
+  <h1>{{ _("Your profile") }}</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>{{ _("First name") }}<input name="name" value="{{ u.name }}" maxlength="80" required></label>
+    <div class="row">
+      <label>{{ _("City") }}<input name="city" value="{{ u.city }}" placeholder="Chennai" required></label>
+      <label>{{ _("Country") }}
+        <select name="country" required>
+          <option value="">{{ _("Choose") }}</option>
+          {% for code, name in countries %}<option value="{{ code }}" {% if u.country == code %}selected{% endif %}>{{ name }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <label>{{ _("Swimming level") }}
+      <select name="level">{% for n, label in levels.items() %}<option value="{{ n }}" {% if u.level == n %}selected{% endif %}>{{ n }} · {{ _(label) }}</option>{% endfor %}</select>
+    </label>
+    <fieldset><legend>{{ _("When can you swim? (your local time)") }}</legend>
+      {% for key, label in slots.items() %}<label class="check"><input type="checkbox" name="free_times" value="{{ key }}" {% if key in u.free_times %}checked{% endif %}> {{ _(label) }}</label>{% endfor %}
+    </fieldset>
+    <label>{{ _("Main goal") }}
+      <select name="goal">{% for k, label in goals.items() %}<option value="{{ k }}" {% if u.goal == k %}selected{% endif %}>{{ _(label) }}</option>{% endfor %}</select>
+    </label>
+    <div class="row">
+      <label>{{ _("I am") }}
+        <select name="gender">{% for k, label in genders.items() %}<option value="{{ k }}" {% if u.gender == k %}selected{% endif %}>{{ _(label) }}</option>{% endfor %}</select>
+      </label>
+      <label>{{ _("Buddy preference") }}
+        <select name="buddy_pref">{% for k, label in prefs.items() %}<option value="{{ k }}" {% if u.buddy_pref == k %}selected{% endif %}>{{ _(label) }}</option>{% endfor %}</select>
+      </label>
+    </div>
+    <label>{{ _("About you (optional)") }}<textarea name="bio" maxlength="280" rows="2">{{ u.bio }}</textarea></label>
+    <label>{{ _("How buddies can reach you") }}
+      <input name="contact" value="{{ u.contact }}" maxlength="120" placeholder="Instagram @name or WhatsApp +91...">
+      <small class="muted">{{ _("Only shown to people after you both agree to be buddies.") }}</small>
+    </label>
+    <button class="btn">{{ _("Save profile") }}</button>
+  </form>
+</div>
+
+<div class="card narrow danger-zone">
+  <h3>{{ _("Delete my account") }}</h3>
+  <p class="muted">{{ _("This removes your profile, swims and buddy links for good.") }}</p>
+  <form method="post" action="{{ url_for('main.delete_account') }}" onsubmit="return confirm('{{ _("Delete your account for good?") }}')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn danger small">{{ _("Delete account") }}</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ _("My buddies") }} · {{ app_name }}{% endblock %}
+{% block content %}
+<h1>{{ _("My buddies") }}</h1>
+
+{% if incoming %}
+  <h2>{{ _("Requests for you") }}</h2>
+  {% for r in incoming %}
+    <div class="card person">
+      <div>
+        <h3>{{ r.sender.name }}</h3>
+        <p class="muted">{{ r.sender.city }}, {{ country_name(r.sender.country) }} · {{ _("Level") }} {{ r.sender.level }}</p>
+        {% if r.sender.bio %}<p>{{ r.sender.bio }}</p>{% endif %}
+      </div>
+      <form method="post" action="{{ url_for('main.respond', req_id=r.id) }}" class="actions">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn small" name="answer" value="yes">{{ _("Accept") }}</button>
+        <button class="btn small ghost" name="answer" value="no">{{ _("Not now") }}</button>
+      </form>
+    </div>
+  {% endfor %}
+{% endif %}
+
+<h2>{{ _("Your buddies") }}</h2>
+{% for p in pals %}
+  <div class="card person">
+    <div>
+      <h3>{{ p.name }}</h3>
+      <p class="muted">{{ p.city }}, {{ country_name(p.country) }} · {{ _("Level") }} {{ p.level }}</p>
+    </div>
+    <div><strong>{{ p.contact or _("No contact added yet") }}</strong></div>
+  </div>
+{% else %}
+  <p class="muted">{{ _("No buddies yet.") }} <a href="{{ url_for('main.buddies') }}">{{ _("Find one") }}</a></p>
+{% endfor %}
+
+{% if sent %}
+  <h2>{{ _("Waiting for a reply") }}</h2>
+  <ul>{% for r in sent %}<li>{{ r.receiver.name }} ({{ r.receiver.city }})</li>{% endfor %}</ul>
+{% endif %}
+
+<p class="muted">{{ _("Meet new buddies only at public pools with a lifeguard.") }} <a href="{{ url_for('main.safety') }}">{{ _("Safety rules") }}</a></p>
+{% endblock %}
