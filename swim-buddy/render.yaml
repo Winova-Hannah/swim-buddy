@@ -1,14 +1,8 @@
-# Render reads this file and sets up the web app and its database for you.
-# On render.com: New > Blueprint > pick this GitHub repo > Apply.
-# Check Render's current plans and prices before you apply.
-  - type: web
-    name: swim-buddy
-    runtime: python
-        rootDir: swim-buddy
 services:
   - type: web
     name: swim-buddy
     runtime: python
+    rootDir: swim-buddy
     buildCommand: pip install -r requirements.txt
     startCommand: flask db upgrade && flask seed-tips && gunicorn wsgi:app
     envVars:
