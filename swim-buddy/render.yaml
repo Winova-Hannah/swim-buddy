@@ -2,6 +2,7 @@ services:
   - type: web
     name: swim-buddy
     runtime: python
+    plan: free
     rootDir: swim-buddy
     buildCommand: pip install -r requirements.txt
     startCommand: flask db upgrade && flask seed-tips && gunicorn wsgi:app
@@ -21,3 +22,4 @@ services:
 
 databases:
   - name: swim-buddy-db
+    plan: free
